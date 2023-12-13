@@ -1,0 +1,69 @@
+.feature-card2-feature-card {
+  width: 100%;
+  display: flex;
+  padding: var(--dl-space-space-unit);
+  position: relative;
+  align-items: flex-start;
+  flex-direction: row;
+  justify-content: flex-start;
+}
+.feature-card2-container {
+  display: flex;
+  align-items: flex-start;
+  margin-left: var(--dl-space-space-threeunits);
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.feature-card2-text {
+  font-weight: 600;
+  margin-bottom: var(--dl-space-space-unit);
+}
+.feature-card2-root-class-name {
+  top: -32px;
+  left: -10px;
+  width: auto;
+  position: absolute;
+}
+.feature-card2-root-class-name1 {
+  top: 59px;
+  left: -15px;
+  width: auto;
+  position: absolute;
+}
+.feature-card2-root-class-name2 {
+  top: -32px;
+  left: -10px;
+  width: auto;
+  position: absolute;
+}
+.feature-card2-root-class-name3 {
+  left: -14px;
+  width: auto;
+  bottom: -242px;
+  position: absolute;
+}
+.feature-card2-root-class-name4 {
+  left: -17px;
+  width: auto;
+  bottom: -328px;
+  position: absolute;
+}
+.feature-card2-root-class-name5 {
+  left: -16px;
+  width: auto;
+  bottom: -426px;
+  position: absolute;
+}
+@media(max-width: 767px) {
+  .feature-card2-feature-card {
+    flex-direction: row;
+  }
+  .feature-card2-container {
+    flex-direction: column;
+  }
+}
+@media(max-width: 479px) {
+  .feature-card2-container {
+    flex-direction: column;
+  }
+}
