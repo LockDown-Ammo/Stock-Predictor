@@ -21,7 +21,7 @@ function formatData(arr) {
 
 async function fetchData(){
   const sym = document.getElementById("Symbol_search").value;
-  const res = await fetch(`http://localhost:3000/data/${sym}/quote?range=6y&interval=1d`)
+  const res = await fetch(`/data/${sym}/quote?range=6y&interval=1d`)
   let data = await res.json();
   const roundToDecimal = (number) => {
     return Number(Number(number).toFixed(3));
@@ -42,7 +42,7 @@ async function fetchData(){
 
 async function fetchIndicator(indi){
   const sym = document.getElementById("Symbol_search").value;
-  const res = await fetch(`http://localhost:3000/data/${sym}/indicators/${indi}`);
+  const res = await fetch(`/data/${sym}/LONG/indicators/${indi}`);
   let files = await res.json();
   const roundToDecimal = (number) => {
     return Number(Number(number).toFixed(3));
@@ -50,14 +50,14 @@ async function fetchIndicator(indi){
   const allindicatorfiles = []
   if (indi!='BollingerBands'){
   for(let file of files){
-    const res = await fetch(`http://localhost:3000/data/${sym}/indicators/${indi}/${file}`);
+    const res = await fetch(`/data/${sym}/LONG/indicators/${indi}/${file}`);
     const data = await res.json()
     var rawIndicator = Object.entries(data).map(([time, value]) => [time.split(",")[0], roundToDecimal(value)]);
     allindicatorfiles.push(rawIndicator);
     plotIndicator(rawIndicator, file)
   }}else{
     const allLines=[]
-    const res = await fetch(`http://localhost:3000/data/${sym}/indicators/${indi}/bollingerBands`);
+    const res = await fetch(`/data/${sym}/LONG/indicators/${indi}/bollingerBands`);
     const data = await res.json()
     const upperArray = Object.entries(data).map(([time, value]) => [time.split(",")[0], roundToDecimal(value.upper)]);
     allLines.push(upperArray)
@@ -71,7 +71,7 @@ async function fetchIndicator(indi){
 
 async function fetchNews(){
   const sym = document.getElementById("Symbol_search").value;
-  const res = await fetch(`http://localhost:3000/data/${sym}/news`)
+  const res = await fetch(`/data/${sym}/news`)
   let data = await res.json();
   rawdata=formatData(splitNews(data))
   return rawdata
