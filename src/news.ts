@@ -1,31 +1,33 @@
 import axios, { AxiosResponse } from 'axios';
 import cheerio from 'cheerio';
+import { News } from './interface/Packets.js';
+import getConfidence from './sentimentAnalysis.js';
 
 const PAGECOUNT = 50
 const BASEURL = 'https://www.moneycontrol.com/news/tags/companies.html';
-let news: string[] = [];
+let news: News[] = [];
 
-const symbolMap: { [key: string] : string } = {
+const symbolMap: { [key: string]: string } = {
   "JSWSTEEL.NS": "jsw",
-  "ASIANPAINT.NS":"asianpaints",
-  "AXISBANK.NS":"axis bank",
-  "BHARTIARTL.NS":"airtel",
-  "HDFCBANK.NS":"hdfc",
-  "RELIANCE.NS":"reliance",
-  "INFY.NS":"infosys",
-  "TCS.NS":"tata consultancy",
-  "LT.NS":"l&t",
-  "M&M.NS":"mahindra",
-  "TATAMOTORS.NS":"tata motors",
-  "SBIN.NS":"sbi",
-  "BAJAJ-AUTO.NS":"bajaj auto",
-  "BAJFINANCE.NS":"bajaj finance",
-  "MARUTI.NS":"maruti suzuki",
-  "ONGC.NS":"ongc",
-  "NTPC.NS":"ntpc",
-  "TATASTEEL.NS":"tata steel",
-  "HCLTECH.NS":"hcl",
-  "HINDUNILVR.NS":"unilever",
+  "ASIANPAINT.NS": "asianpaints",
+  "AXISBANK.NS": "axis bank",
+  "BHARTIARTL.NS": "airtel",
+  "HDFCBANK.NS": "hdfc",
+  "RELIANCE.NS": "reliance",
+  "INFY.NS": "infosys",
+  "TCS.NS": "tata consultancy",
+  "LT.NS": "l&t",
+  "M&M.NS": "mahindra",
+  "TATAMOTORS.NS": "tata motors",
+  "SBIN.NS": "sbi",
+  "BAJAJ-AUTO.NS": "bajaj auto",
+  "BAJFINANCE.NS": "bajaj finance",
+  "MARUTI.NS": "maruti suzuki",
+  "ONGC.NS": "ongc",
+  "NTPC.NS": "ntpc",
+  "TATASTEEL.NS": "tata steel",
+  "HCLTECH.NS": "hcl",
+  "HINDUNILVR.NS": "unilever",
 }
 
 const scrapeData = async (page: number, sym: string) => {
@@ -44,7 +46,10 @@ const scrapeData = async (page: number, sym: string) => {
 
     for (let i = 0; i < liArray.length; i++) {
       if (liArray[i].includes(symbolMap[sym])) {
-        news.push(liArray[i].replace(/ {2,}/g, ' * '));
+        news.push({
+          news: liArray[i].replace(/ {2,}/g, ' * '),
+          confidence: await getConfidence(liArray[i].replace(/ {2,}/g, ' * '))
+        });
       }
     }
     return true;
@@ -53,14 +58,14 @@ const scrapeData = async (page: number, sym: string) => {
   }
 };
 
-export default async (sym : string) => {
-  for (let i = 0; i < PAGECOUNT; i++){
+export default async (sym: string) => {
+  for (let i = 0; i < PAGECOUNT; i++) {
     const res = await scrapeData(i, sym);
-    if(res != true) continue
+    if (res != true) continue
   }
   const temp = news
   news = []
-  if(temp.length == 0) return {
+  if (temp.length == 0) return {
     news: temp,
     error: {
       code: 500,

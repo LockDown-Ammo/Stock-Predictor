@@ -24,3 +24,8 @@ export interface ohlc{
     close: number[],
     volume: number[]
 }
+
+export interface News {
+    news: string,
+    confidence: number
+}
