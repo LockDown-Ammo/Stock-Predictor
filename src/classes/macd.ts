@@ -1,14 +1,14 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { Symbol } from "../interface/constants.js";
+import { IntervalType, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { macd } from "indicatorts";
 
 export default class MACD extends Indicator {
     public data: BasicIndicatorData[] = [{}, {}];
 
-    constructor(sym: Symbol) {
-        super('macd', sym, ['macdLine', 'signalLine']);
+    constructor(sym: Symbol, type: IntervalType) {
+        super('macd', sym, ['macdLine', 'signalLine'], type);
     }
     public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
         const dataMacd = macd(close);

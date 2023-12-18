@@ -1,18 +1,20 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { Symbol } from "../interface/constants.js";
+import { IntervalType, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { dema } from "indicatorts";
 
+let periods = [50, 200]
 export default class DEMA extends Indicator {
     public data: BasicIndicatorData[] = [{}, {}];
 
-    constructor(sym: Symbol) {
-        super('dema', sym, ['dema50', 'dema200']);
+    constructor(sym: Symbol, type: IntervalType) {
+        super('dema', sym, ['dema50', 'dema200'], type);
+        periods = (type == IntervalType.LONG ? [50, 200] : [7, 14])
     }
     public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
-        const period50 = dema(50, close);
-        const period200 = dema(200, close);;
+        const period50 = dema(periods[0], close);
+        const period200 = dema(periods[1], close);;
         tsmp.forEach((t: any, i: number) => {
             this.data[0][t] = period50[i];
             this.data[1][t] = period200[i];

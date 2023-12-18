@@ -1,13 +1,13 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { Symbol } from "../interface/constants.js";
-import { writeData } from "../../utils/fileSystems.js";
+import { IntervalType, Symbol } from "../interface/constants.js";
+import { checkMakeDir, writeData } from "../../utils/fileSystems.js";
 
 export default class AD extends Indicator {
     public data: BasicIndicatorData[] = [{}];
 
-    constructor(sym: Symbol) {
-        super('AD', sym, ['AD']);
+    constructor(sym: Symbol, type: IntervalType) {
+        super('AD', sym, ['AD'], type);
     }
     public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
         const dataAD = Array<number>(close.length)

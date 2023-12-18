@@ -4,25 +4,19 @@ import { OHLCVpacket, SymbolPacket } from "./interface/Packets.js";
 import { checkPath, readData, writeData } from "../utils/fileSystems.js";
 import { readFileSync } from "fs";
 import ApiError from "./classes/base/ApiError.js";
-import { Symbol, rngeIntValues } from "./interface/constants.js";
+import { IntervalType, Symbol, rngeIntValues } from "./interface/constants.js";
 import stocks from "../index.js";
 
 export default async function fetchSymbolData(sym: Symbol, [r, i]: rngeIntValues) {
-    
+
   try {
     if (checkPath(`./data/${sym}/${r + i}.json`)) {
       const storedData = stocks.get(sym)?.lastFetch ?? 0;
       if (Date.now() - storedData < suffixKey[i.replace(/[0-9]/g, "")])
-        throw new ApiError(
-          1013,
-          "RATE_LIMIT",
-          "Too many requests received. Try again in " +
-            (Date.now() - storedData),
-          429
-        );
-        
+        throw new ApiError(1013, "RATE_LIMIT", "Too many requests received. Try again in " + (Date.now() - storedData), 429);
+
       const fileData = JSON.parse(
-        readData("./data/" + sym + "/" + r + i + ".json", "utf8")
+        readData("./data/" + sym + '/' + r + i + ".json", "utf8")
       );
       const symData: SymbolPacket = {
         lastFetch: fileData.lastFetch,
@@ -46,14 +40,7 @@ export default async function fetchSymbolData(sym: Symbol, [r, i]: rngeIntValues
       )
     ).json();
 
-    if (data.chart.error != null)
-      throw new ApiError(
-        1003,
-        "FETCH_FAIL",
-        data.chart.error.code,
-        500,
-        data.chart.error
-      );
+    if (data.chart.error != null) throw new ApiError(1003, "FETCH_FAIL", data.chart.error.code, 500, data.chart.error);
     data = data.chart.result[0];
     let symbolPacket: SymbolPacket = {
       lastFetch: Date.now(),
@@ -71,14 +58,10 @@ export default async function fetchSymbolData(sym: Symbol, [r, i]: rngeIntValues
       let packet: OHLCVpacket = {};
       packet[d] = {
         open: path.open[i] == null && i >= 1 ? path.open[i - 1] : path.open[i],
-        close:
-          path.close[i] == null && i >= 1 ? path.close[i - 1] : path.close[i],
+        close: path.close[i] == null && i >= 1 ? path.close[i - 1] : path.close[i],
         high: path.high[i] == null && i >= 1 ? path.high[i - 1] : path.high[i],
         low: path.low[i] == null && i >= 1 ? path.low[i - 1] : path.low[i],
-        volume:
-          path.volume[i] == null && i >= 1
-            ? path.volume[i - 1]
-            : path.volume[i],
+        volume: path.volume[i] == null && i >= 1 ? path.volume[i - 1] : path.volume[i],
       };
       symbolPacket.data.push(packet);
     }

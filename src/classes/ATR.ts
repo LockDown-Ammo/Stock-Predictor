@@ -1,18 +1,18 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { Symbol } from "../interface/constants.js";
+import { IntervalType, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { add, subtract, abs, multiplyBy, divideBy } from '../../utils/arrayOperations.js'
 import { max, shiftRightBy } from '../../utils/arrayTransformations.js'
 
-const PERIOD = 10;
-const MULTPLIER = 3;
+let PERIOD: number = 10;
 
 export default class ATR extends Indicator {
     public data: BasicIndicatorData[] = [{}, {}];
 
-    constructor(sym: Symbol) {
-        super('ATR', sym, ['atr', 'tr']);
+    constructor(sym: Symbol, type: IntervalType) {
+        super('ATR', sym, ['atr', 'tr'], type);
+        PERIOD = type == IntervalType.LONG ? 10 : 7
     }
     public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
         const prevClose = shiftRightBy(close, 1);

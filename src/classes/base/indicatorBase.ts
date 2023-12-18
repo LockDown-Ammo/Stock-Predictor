@@ -1,16 +1,18 @@
-import { Symbol } from "../../interface/constants.js";
+import { IntervalType, Symbol } from "../../interface/constants.js";
 
 export default abstract class Indicator {
     public name: string;
     public files: string[];
     public symbol: Symbol;
+    public type: IntervalType;
     protected saveDir: string;
 
-    constructor(name: string, sym: Symbol, files: string[]) {
+    constructor(name: string, sym: Symbol, files: string[], type: IntervalType) {
         this.name = name;
         this.files = files;
         this.symbol = sym;
-        this.saveDir = './data/' + this.symbol + '/' + this.name;
+        this.type = type
+        this.saveDir = './data/' + this.symbol + '/' + this.type + '/' + this.name;
     }
 
     protected abstract calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void;

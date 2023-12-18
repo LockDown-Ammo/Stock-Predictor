@@ -1,12 +1,12 @@
 import fs, { readFileSync, writeFileSync } from "fs";
 import { symbols, rangeInterval, suffixKey } from './utils/constants.js';
 import apiErrorHandler from "./utils/handler.js"
-import { Symbol, rngeIntValues } from "./src/interface/constants.js";
+import { IntervalType, Symbol, rngeIntValues } from "./src/interface/constants.js";
 import { SymbolPacket } from "./src/interface/Packets.js";
 import fetchSymbolData from "./src/symbolData.js";
 import { checkMakeDir } from "./utils/fileSystems.js";
 import SymbolClass from "./src/classes/base/SymbolClass.js";
-import { indicatorMap } from "./src/indicators/indicators.js";
+import { longIndicatorMap, shortIndicatorMap } from "./src/indicators/indicators.js";
 import express from 'express';
 import calculateIndicator from "./src/calculateIndicator.js";
 
@@ -26,11 +26,14 @@ for (const sym of symbols) {
     }
     dataSets.push(data)
   }
+  checkMakeDir('./data/' + sym + '/LONG')
+  checkMakeDir('./data/' + sym + '/SHORT')
   console.log(sym)
   stocks.set(sym, new SymbolClass(sym, dataSets[0], dataSets[1], rangeInterval))
 }
 
-calculateIndicator(symbols, Object.keys(indicatorMap))
+calculateIndicator(symbols, Object.keys(longIndicatorMap), IntervalType.LONG)
+calculateIndicator(symbols, Object.keys(shortIndicatorMap), IntervalType.SHORT)
 
 const app = express();
 app.listen(3000, () => {

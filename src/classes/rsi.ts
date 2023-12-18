@@ -1,20 +1,21 @@
 import { customRsi } from "indicatorts";
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { Symbol } from "../interface/constants.js";
+import { IntervalType, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 
+let period = 14
+
 export default class RSI extends Indicator {
-    private period: number;
     public data: BasicIndicatorData[] = [{}];
 
-    constructor(sym: Symbol, period: number = 14) {
-        super('rsi', sym, ['rsi']);
-        this.period = period
+    constructor(sym: Symbol, type: IntervalType) {
+        super('rsi', sym, ['rsi'], type);
+        period = (type == IntervalType.LONG ? 14 : 7)
     }
     public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
-        const dataRsi = customRsi(this.period, close)
-        tsmp.forEach((t: any, i: number) => {
+        const dataRsi = customRsi(period, close)
+        tsmp.forEach((t, i) => {
             this.data[0][t] = dataRsi[i]
         });
         this.saveData();

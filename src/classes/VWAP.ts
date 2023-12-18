@@ -1,16 +1,17 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { Symbol } from "../interface/constants.js";
+import { IntervalType, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { volumeWeightedAveragePrice } from "indicatorts";
 
-const PERIOD = 14
+let PERIOD = 14
 
 export default class VWAP extends Indicator {
     public data: BasicIndicatorData[] = [{}];
 
-    constructor(sym: Symbol) {
-        super('VWAP', sym, ['VWAP']);
+    constructor(sym: Symbol, type: IntervalType) {
+        super('VWAP', sym, ['VWAP'], type);
+        PERIOD = (type == IntervalType.LONG ? 14 : 7)
     }
     public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
         const dataVWAP = volumeWeightedAveragePrice(PERIOD, close, volume);

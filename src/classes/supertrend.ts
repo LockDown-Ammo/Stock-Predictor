@@ -1,6 +1,6 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { Symbol } from "../interface/constants.js";
+import { IntervalType, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { add, subtract, abs, multiplyBy, divideBy } from '../../utils/arrayOperations.js'
 import { max, shiftRightBy } from '../../utils/arrayTransformations.js'
@@ -11,8 +11,8 @@ const MULTPLIER = 3;
 export default class Supertrend extends Indicator {
     public data: BasicIndicatorData[] = [{}];
 
-    constructor(sym: Symbol) {
-        super('supertrend', sym, ['supertrend']);
+    constructor(sym: Symbol, type: IntervalType) {
+        super('supertrend', sym, ['supertrend'], type);
     }
     public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
         const prevClose = shiftRightBy(close, 1);

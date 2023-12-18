@@ -1,25 +1,28 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { Symbol } from "../interface/constants.js";
+import { IntervalType, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { ema } from "indicatorts";
+
+let periods = [50, 200]
 
 export default class EMA extends Indicator {
     public data: BasicIndicatorData[] = [{}, {}, {}];
 
-    constructor(sym: Symbol) {
-        super('ema', sym, ['ema50', 'ema200', 'goldenCrossover']);
+    constructor(sym: Symbol, type: IntervalType) {
+        super('ema', sym, ['ema50', 'ema200', 'goldenCrossover'], type);
+        periods = (type == IntervalType.LONG ? [50, 200] : [7, 14])
     }
     public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
-        const period50 = ema(50, close);
-        const period200 = ema(200, close);;
+        const period50 = ema(periods[0], close);
+        const period200 = ema(periods[1], close);;
         tsmp.forEach((t: any, i: number) => {
             this.data[0][t] = period50[i];
             this.data[1][t] = period200[i];
             if (period200[i] - period50[i] == 0)
                 this.data[2][t] = period50[i];
             else if ((period200[i] - period50[i]) * (period200[i - 1] - period50[i - 1]) < -0.1)
-                this.data[2][t] = period50[i];;
+                this.data[2][t] = period50[i];
         });
         this.saveData();
         return;
