@@ -5,7 +5,8 @@ import { rangeInterval, symbols } from '../../utils/constants.js';
 import fetchSymbolData from '../../src/symbolData.js';
 import stocks from '../../index.js';
 import calculateIndicator from '../../src/calculateIndicator.js';
-import { indicatorMap } from '../../src/indicators/indicators.js';
+import { longIndicatorMap, shortIndicatorMap } from '../../src/indicators/indicators.js';
+import { IntervalType } from '../../src/interface/constants.js';
 
 export default async (app: Express, symRouter: Router): Promise<void> => {
     symRouter.post('/refreshData', controller(async (req: Request, res: Response) => {
@@ -27,7 +28,8 @@ export default async (app: Express, symRouter: Router): Promise<void> => {
                         }else {
                             stocks.get(sym)?.setLongData(status)
                         }
-                        stocks.get(sym)?.calculateIndicators(Object.keys(indicatorMap))
+                        stocks.get(sym)?.calculateIndicators(Object.keys(longIndicatorMap), IntervalType.LONG)
+                        stocks.get(sym)?.calculateIndicators(Object.keys(shortIndicatorMap), IntervalType.SHORT)
                         results.push({ toJSON: () => { return "Success" } })
                     }
                 }
