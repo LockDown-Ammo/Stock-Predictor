@@ -1,0 +1,32 @@
+import Indicator from "./base/indicatorBase.js";
+import { BasicIndicatorData } from "../interface/indicators.js";
+import { Symbol } from "../interface/constants.js";
+import { writeData } from "../../utils/fileSystems.js";
+import { dema } from "indicatorts";
+
+export default class DEMA extends Indicator {
+    public data: BasicIndicatorData[] = [{}, {}];
+
+    constructor(sym: Symbol) {
+        super('dema', sym, ['dema50', 'dema200']);
+    }
+    public calculate(tsmp: string[], open: number[], high: number[], low: number[], close: number[], volume: number[]): void {
+        const period50 = dema(50, close);
+        const period200 = dema(200, close);;
+        tsmp.forEach((t: any, i: number) => {
+            this.data[0][t] = period50[i];
+            this.data[1][t] = period200[i];
+        });
+        this.saveData();
+        return;
+    }
+    public getData(file: string): BasicIndicatorData {
+        if (!(file in this.files)) return this.data[0];
+        return this.data[this.files.indexOf(file)];
+    }
+    private saveData(): void {
+        for (let i = 0; i < this.files.length; i++) {
+            writeData(this.saveDir, this.files[i] + '.json', JSON.stringify(this.data[i]))
+        }
+    }
+}
