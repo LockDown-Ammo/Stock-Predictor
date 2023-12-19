@@ -1,6 +1,6 @@
 import { IndicatorClass, longIndicatorMap, shortIndicatorMap } from "../../indicators/indicators.js";
 import { SymbolPacket } from "../../interface/Packets.js";
-import { IntervalType, Symbol, rngeIntValues } from "../../interface/constants.js";
+import { IntervalType, StockState, Symbol, rngeIntValues } from "../../interface/constants.js";
 import Indicator from "./indicatorBase.js";
 
 export default class SymbolClass {
@@ -11,6 +11,7 @@ export default class SymbolClass {
     public shortIndicators: { [key: string]: IndicatorClass } = {}
     public longIndicators: { [key: string]: IndicatorClass } = {}
     public lastFetch: number;
+    public currentState: StockState = StockState.NEUTRAL;
 
     constructor(name: Symbol, shortData: SymbolPacket, longData: SymbolPacket, periods: rngeIntValues[]) {
         this.name = name;
