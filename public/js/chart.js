@@ -333,7 +333,7 @@ function plotIndicator(data, id) {
       }
     }
   }
-  if (id == "ema200" || id == "ema50" || id == "dema50" || id == "dema200") {
+  if (id == "ema200" || id == "ema50" || id == "dema50" || id == "dema200" || id == "VWAP") {
     option.series.push({
       name: id,
       type: "line",
@@ -347,8 +347,7 @@ function plotIndicator(data, id) {
     id == "AD" ||
     id == "atr" ||
     id == "tr" ||
-    id == "OBV" ||
-    id == "VWAP"
+    id == "OBV" 
   ) {
     const chart = document.getElementById("Chart");
     chart.children[0].style.position = null;
@@ -476,6 +475,7 @@ function plotIndicator(data, id) {
           ],
         },
         data: dataInRange,
+        symbol: "none",
       });
       option.grid.push({
         left: "10%",
@@ -512,6 +512,7 @@ function plotIndicator(data, id) {
         xAxisIndex: option.grid.length - 1,
         yAxisIndex: option.grid.length - 1,
         data: dataInRange,
+        symbol: "none",
       });
       option.grid.push({
         left: "10%",
@@ -529,7 +530,7 @@ function plotIndicator(data, id) {
         yAxisIndex: 0,
         data: dataInRange[i],
         color: "orange",
-        // symbol: "none",
+        symbol: "none",
         // areaStyle: {}
       });
       if (i == 0) {
@@ -561,7 +562,7 @@ function plotIndicator(data, id) {
           type: "line",
           xAxisIndex: 0,
           yAxisIndex: 0,
-          symbol: false,
+          symbol: "none",
           data: data,
           color: dataInRange[i - 1] > 0 ? "#018c28" : "#b80404",
         });
