@@ -2,6 +2,8 @@ import axios, { AxiosResponse } from 'axios';
 import cheerio from 'cheerio';
 import { News } from './interface/Packets.js';
 import getConfidence from './sentimentAnalysis.js';
+import { writeFileSync } from 'fs';
+import { writeData } from '../utils/fileSystems.js';
 
 const PAGECOUNT = 50
 const BASEURL = 'https://www.moneycontrol.com/news/tags/companies.html';
@@ -73,6 +75,7 @@ export default async (sym: string) => {
       message: "Internal error while fetching news."
     }
   }
+  writeData('./data/' + sym, 'news.json', JSON.stringify({ data: temp }))
   return {
     news: temp,
     error: null
