@@ -53,26 +53,26 @@ async function sub() {
       volumes.push([i, rawData[i][5], rawData[i][1] > rawData[i][2] ? 1 : -1]);
       vStyle.push(
         rawData[i][1] > rawData[i][2]
-        ? {
+          ? {
               value: rawData[i][5],
               itemStyle: {
                 color: downColor,
               },
             }
-            : {
+          : {
               value: rawData[i][5],
               itemStyle: {
                 color: upColor,
               },
             }
-            );
-          }
-          return {
-            categoryData: categoryData,
-            values: values,
-            volumes: volumes,
-            volumesStyle: vStyle,
-          };
+      );
+    }
+    return {
+      categoryData: categoryData,
+      values: values,
+      volumes: volumes,
+      volumesStyle: vStyle,
+    };
   }
   function calculateMA(dayCount, data) {
     var result = [];
@@ -253,37 +253,55 @@ async function sub() {
       ],
     }),
     true
-    );
-    option && myChart.setOption(option);
-    
-    window.addEventListener("resize", function () {
-      myChart.resize();
-    });
-    //news
-    const news = await fetchNews()
-    const news_con = document.getElementById('news-container')
-    news_con.style.display = "block";
-    const card=document.getElementById('news')
-    for(let i = 0; i<news.length; i++) {
-    const featurecard = document.createElement('div')
-    featurecard.className = "feature-card2-feature-card feature-card2-root-class-name1"
-    const gaugecard = document.createElement('slot')
-    gaugecard.className = 'gauge'
-    const fcc = document.createElement('div')
-    fcc.className = 'feature-card2-container'
-    const headline = document.createElement('h2')
-    headline.className = 'feature-card2-text'
-    headline.textContent=news[i][1]
-    const des = document.createElement('span')
-    des.textContent = news[i][2]
-    fcc.appendChild(headline)
-    featurecard.appendChild(gaugecard)
-    featurecard.appendChild(fcc)
-    featurecard.appendChild(des)
+  );
+  option && myChart.setOption(option);
+
+  window.addEventListener("resize", function () {
+    myChart.resize();
+  });
+  //news
+  const { news, confidence } = await fetchNews();
+
+  const news_con = document.getElementById("news-container");
+  news_con.style.display = "block";
+  const card = document.getElementById("news");
+  for (let i = 0; i < news.length; i++) {
+    const featurecard = document.createElement("div");
+    featurecard.className =
+      "feature-card2-feature-card feature-card2-root-class-name1";
+    const gaugecard = document.createElement("slot");
+    gaugecard.className = "gauge";
+    const fcc = document.createElement("div");
+    fcc.className = "feature-card2-container";
+    const headline = document.createElement("h2");
+    headline.className = "feature-card2-text";
+    headline.textContent = news[i][1];
+    const des = document.createElement("span");
+    des.textContent = news[i][2];
+    const content = document.createElement("div");
+    content.className = "content";
+
+    content.style.width = "900px";
+    featurecard.style.display = "flex";
+    featurecard.style.flexDirection = "row";
+    featurecard.style.width = "1720px";
+    featurecard.style.marginTop = "20px";
+    gaugecard.style.width = "425px";
+    gaugecard.style.height = "250px";
+    gaugecard.style.marginLeft = "10px";
+    gaugecard.style.marginTop = "-80px";
+    gaugecard.style.display = "inline-block";
+    gaugecard.id = "gaugeChart-" + i;
+
+    fcc.appendChild(headline);
+    featurecard.appendChild(gaugecard);
+    featurecard.appendChild(fcc);
+    featurecard.appendChild(des);
     //featurecard.textContent=news[i][2]
-    card.appendChild(featurecard)
+    card.appendChild(featurecard);
+    gaugenews(gaugecard.id, confidence[i]);
   }
-  console.log(card)
+  console.log(card);
   console.log(news);
 }
 function plotIndicator(data, id) {
@@ -291,22 +309,27 @@ function plotIndicator(data, id) {
   var myChart = echarts.init(chartDom);
   const dataInRange = [];
   let dates = data.map((item) =>
-  moment(item[0], dateFormat).toDate().toLocaleDateString()
-  );
-  if(id=="bollingerBands"){
-    for(let i = 0; i < data.length; i++){
-      dates[i] = []
-    dates[i] = data[i].map((item) =>
     moment(item[0], dateFormat).toDate().toLocaleDateString()
   );
+  if (id == "bollingerBands") {
+    for (let i = 0; i < data.length; i++) {
+      dates[i] = [];
+      dates[i] = data[i].map((item) =>
+        moment(item[0], dateFormat).toDate().toLocaleDateString()
+      );
     }
   }
   for (let i = 0; i < datesInRange.length; i++) {
-    if(id != "bollingerBands")dataInRange.push(data[dates.indexOf(datesInRange[i].toLocaleDateString())][1]);
-    else{
-      for(let j = 0; j < data.length; j++){
-        if(i == 0) dataInRange[j] = []
-        dataInRange[j].push(data[j][dates[j].indexOf(datesInRange[i].toLocaleDateString())][1])
+    if (id != "bollingerBands")
+      dataInRange.push(
+        data[dates.indexOf(datesInRange[i].toLocaleDateString())][1]
+      );
+    else {
+      for (let j = 0; j < data.length; j++) {
+        if (i == 0) dataInRange[j] = [];
+        dataInRange[j].push(
+          data[j][dates[j].indexOf(datesInRange[i].toLocaleDateString())][1]
+        );
       }
     }
   }
@@ -419,41 +442,41 @@ function plotIndicator(data, id) {
         gridIndex: option.grid.length,
       });
       dataZoom = option.dataZoom;
-    (zoom = {
-      scale: true,
-      splitArea: {
-        show: true,
-      },
-      type: "inside",
-      xAxisIndex: option.xAxis.map((val, index) => index),
-      start: 0,
-      end: 90,
-    }),
-      option.dataZoom.push(zoom);
-        // option.dataZoom = option.dataZoom.slice(0, dataZoom.length - 1).concat(zoom, option.dataZoom.slice(-1));
-        option.series.push({
-          name: "MACD",
-          type: "line",
-          xAxisIndex: option.grid.length,
-          yAxisIndex: option.grid.length,
-          markLine: {
-            data: [
-              {
-                yAxis: 0, // Place the line at y = 0
-                lineStyle: {
-                  color: 'red',
-                  width: 1,
-                  type: 'solid', // Set the line type to 'solid' to remove the arrow
-                  arrow: 'none'
-                },
-                label: {
-                  show: true,
-                },
+      (zoom = {
+        scale: true,
+        splitArea: {
+          show: true,
+        },
+        type: "inside",
+        xAxisIndex: option.xAxis.map((val, index) => index),
+        start: 0,
+        end: 90,
+      }),
+        option.dataZoom.push(zoom);
+      // option.dataZoom = option.dataZoom.slice(0, dataZoom.length - 1).concat(zoom, option.dataZoom.slice(-1));
+      option.series.push({
+        name: "MACD",
+        type: "line",
+        xAxisIndex: option.grid.length,
+        yAxisIndex: option.grid.length,
+        markLine: {
+          data: [
+            {
+              yAxis: 0, // Place the line at y = 0
+              lineStyle: {
+                color: "red",
+                width: 1,
+                type: "solid", // Set the line type to 'solid' to remove the arrow
+                arrow: "none",
               },
-            ],
-          },
-          data: dataInRange,
-        });
+              label: {
+                show: true,
+              },
+            },
+          ],
+        },
+        data: dataInRange,
+      });
       option.grid.push({
         left: "10%",
         right: "8%",
@@ -473,7 +496,7 @@ function plotIndicator(data, id) {
         axisPointer: {
           z: 100,
         },
-        gridIndex: option.grid.length-1,
+        gridIndex: option.grid.length - 1,
       });
 
       option.yAxis.push({
@@ -481,13 +504,13 @@ function plotIndicator(data, id) {
         splitArea: {
           show: true,
         },
-        gridIndex: option.grid.length-1,
+        gridIndex: option.grid.length - 1,
       });
       option.series.push({
         name: "Signal",
         type: "line",
-        xAxisIndex: option.grid.length-1,
-        yAxisIndex: option.grid.length-1,
+        xAxisIndex: option.grid.length - 1,
+        yAxisIndex: option.grid.length - 1,
         data: dataInRange,
       });
       option.grid.push({
@@ -497,31 +520,42 @@ function plotIndicator(data, id) {
         height: "50px",
       });
     }
-  } else if ((id == "bollingerBands")) {
-    for(let i = 0; i < dataInRange.length; i++) {
+  } else if (id == "bollingerBands") {
+    for (let i = 0; i < dataInRange.length; i++) {
       option.series.push({
         name: id,
         type: "line",
         xAxisIndex: 0,
         yAxisIndex: 0,
         data: dataInRange[i],
-        color: "orange"
+        color: "orange",
         // symbol: "none",
         // areaStyle: {}
       });
-      if(i==0){
-        option.series[option.series.length-1].areaStyle = {color:'rgb(255,127,80, 0.3)'};
-      }else if(i==2) {
-        option.series[option.series.length-1].areaStyle = {color: 'rgb(243, 243, 243)',opacity: 1,};
+      if (i == 0) {
+        option.series[option.series.length - 1].areaStyle = {
+          color: "rgb(255,127,80, 0.3)",
+        };
+      } else if (i == 2) {
+        option.series[option.series.length - 1].areaStyle = {
+          color: "rgb(243, 243, 243)",
+          opacity: 1,
+        };
       }
     }
-  }else if ((id == 'supertrend')){ 
-    const mappedData = dataInRange.map((v, i) => ({ value: Math.abs(v), dataIndex: i}));
-    const upTrendData = mappedData.filter((v, i) => dataInRange[i] > 0)
-    const downTrendData = mappedData.filter((v, i) => dataInRange[i] < 0)
-    for(let i = 0, data = []; i < dataInRange.length; i++){
-      data.push([i, Math.abs(dataInRange[i])])
-      if(dataInRange[i]*dataInRange[i-1] < 0 || i == dataInRange.length - 1){
+  } else if (id == "supertrend") {
+    const mappedData = dataInRange.map((v, i) => ({
+      value: Math.abs(v),
+      dataIndex: i,
+    }));
+    const upTrendData = mappedData.filter((v, i) => dataInRange[i] > 0);
+    const downTrendData = mappedData.filter((v, i) => dataInRange[i] < 0);
+    for (let i = 0, data = []; i < dataInRange.length; i++) {
+      data.push([i, Math.abs(dataInRange[i])]);
+      if (
+        dataInRange[i] * dataInRange[i - 1] < 0 ||
+        i == dataInRange.length - 1
+      ) {
         option.series.push({
           name: id,
           type: "line",
@@ -529,9 +563,9 @@ function plotIndicator(data, id) {
           yAxisIndex: 0,
           symbol: false,
           data: data,
-          color: dataInRange[i-1] > 0 ? "#018c28" : "#b80404"
-        })
-        data = [[i, Math.abs(dataInRange[i])]]
+          color: dataInRange[i - 1] > 0 ? "#018c28" : "#b80404",
+        });
+        data = [[i, Math.abs(dataInRange[i])]];
       }
     }
     // option.series.push({

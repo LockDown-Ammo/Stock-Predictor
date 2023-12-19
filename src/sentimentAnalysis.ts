@@ -17,7 +17,7 @@ function formatData(innerArr: string[]): string[] {
 
 export default async function getConfidence(rawNews: string) {
   const news = formatData(rawNews.split('*'));
-  const confidence = await processRequests(news[0])
+  const confidence = await processRequests(news[1])
   return confidence;
 }
 
@@ -40,13 +40,14 @@ async function sentimentWithDelay(data: string, delayTime: number) {
     });
 
     const result = await response.json();
-
     const confidence = result[0].classifications[0].confidence;
-    let value;
+    let value: number;
     if (result[0].classifications[0].tag_name == "positive") {
       value = 1 - confidence * 0.5;
-    } else {
+    }else if (result[0].classifications[0].tag_name == "negative"){
       value = confidence * 0.5;
+    }else {
+      value = 0.5
     }
     return value;
   } catch (error) {

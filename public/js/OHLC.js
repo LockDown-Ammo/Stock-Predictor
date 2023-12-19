@@ -1,17 +1,23 @@
 function splitNews(sentences) {
-  const splitNews = sentences.map(sentence => sentence.split('*'));
+  const splitNews = sentences.map((sentence) => sentence.split("*"));
   return splitNews;
 }
 function formatData(arr) {
-  return arr.map(innerArr => {
+  return arr.map((innerArr) => {
     const timestamp = innerArr[0]; // Extract timestamp from inner array
-    const datePart = timestamp.split(',')[0];
+    const datePart = timestamp.split(",")[0];
 
     const capitalizedData = innerArr.map((item, index) => {
       if (index === 0) {
-        return datePart.trim().toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+        return datePart
+          .trim()
+          .toLowerCase()
+          .replace(/\b\w/g, (char) => char.toUpperCase());
       } else {
-        return item.trim().toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+        return item
+          .trim()
+          .toLowerCase()
+          .replace(/\b\w/g, (char) => char.toUpperCase());
       }
     });
 
@@ -19,9 +25,9 @@ function formatData(arr) {
   });
 }
 
-async function fetchData(){
+async function fetchData() {
   const sym = document.getElementById("Symbol_search").value;
-  const res = await fetch(`/data/${sym}/quote?range=6y&interval=1d`)
+  const res = await fetch(`/data/${sym}/quote?range=6y&interval=1d`);
   let data = await res.json();
   const roundToDecimal = (number) => {
     return Number(Number(number).toFixed(3));
@@ -40,39 +46,56 @@ async function fetchData(){
   return rawData;
 }
 
-async function fetchIndicator(indi){
+async function fetchIndicator(indi) {
   const sym = document.getElementById("Symbol_search").value;
   const res = await fetch(`/data/${sym}/LONG/indicators/${indi}`);
   let files = await res.json();
   const roundToDecimal = (number) => {
     return Number(Number(number).toFixed(3));
   };
-  const allindicatorfiles = []
-  if (indi!='BollingerBands'){
-  for(let file of files){
-    const res = await fetch(`/data/${sym}/LONG/indicators/${indi}/${file}`);
-    const data = await res.json()
-    var rawIndicator = Object.entries(data).map(([time, value]) => [time.split(",")[0], roundToDecimal(value)]);
-    allindicatorfiles.push(rawIndicator);
-    plotIndicator(rawIndicator, file)
-  }}else{
-    const allLines=[]
-    const res = await fetch(`/data/${sym}/LONG/indicators/${indi}/bollingerBands`);
-    const data = await res.json()
-    const upperArray = Object.entries(data).map(([time, value]) => [time.split(",")[0], roundToDecimal(value.upper)]);
-    allLines.push(upperArray)
-    const middleArray = Object.entries(data).map(([time, value]) => [time.split(",")[0], roundToDecimal(value.middle)]);
-    allLines.push(middleArray)
-    const lowerArray = Object.entries(data).map(([time, value]) => [time.split(",")[0], roundToDecimal(value.lower)]);
-    allLines.push(lowerArray)
-    plotIndicator(allLines, "bollingerBands")
+  const allindicatorfiles = [];
+  if (indi != "BollingerBands") {
+    for (let file of files) {
+      const res = await fetch(`/data/${sym}/LONG/indicators/${indi}/${file}`);
+      const data = await res.json();
+      var rawIndicator = Object.entries(data).map(([time, value]) => [
+        time.split(",")[0],
+        roundToDecimal(value),
+      ]);
+      allindicatorfiles.push(rawIndicator);
+      plotIndicator(rawIndicator, file);
+    }
+  } else {
+    const allLines = [];
+    const res = await fetch(
+      `/data/${sym}/LONG/indicators/${indi}/bollingerBands`
+    );
+    const data = await res.json();
+    const upperArray = Object.entries(data).map(([time, value]) => [
+      time.split(",")[0],
+      roundToDecimal(value.upper),
+    ]);
+    allLines.push(upperArray);
+    const middleArray = Object.entries(data).map(([time, value]) => [
+      time.split(",")[0],
+      roundToDecimal(value.middle),
+    ]);
+    allLines.push(middleArray);
+    const lowerArray = Object.entries(data).map(([time, value]) => [
+      time.split(",")[0],
+      roundToDecimal(value.lower),
+    ]);
+    allLines.push(lowerArray);
+    plotIndicator(allLines, "bollingerBands");
   }
 }
 
-async function fetchNews(){
+async function fetchNews() {
   const sym = document.getElementById("Symbol_search").value;
-  const res = await fetch(`/data/${sym}/news`)
-  let data = await res.json();
-  rawdata=formatData(splitNews(data))
-  return rawdata
+  const res = await fetch(`/data/${sym}/news`);
+  const data = await res.json();
+  const news = data.map((v) => v.news);
+  const confidence = data.map((v) => v.confidence);
+  rawdata = formatData(splitNews(news));
+  return { news: rawdata, confidence: confidence };
 }
