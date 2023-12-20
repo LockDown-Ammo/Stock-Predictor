@@ -39,8 +39,10 @@ export default class BollingerBands extends Indicator {
     public calculateState(close: number[]): void {
         const currBB = Object.values(this.data[0])[Object.values(this.data[0]).length - 1]
         const prevBB = Object.values(this.data[0])[Object.values(this.data[0]).length - 2]
-        if(close[-1] > currBB.upper && close[-2] <= prevBB.upper) this.state = State.BUY;
-        else if(close[-1] < currBB.lower && close[-2] >= prevBB.lower) this.state = State.SELL;
+        const currClose = close[close.length - 1]
+        const prevClose = close[close.length - 2]
+        if ((currClose > currBB.upper && prevClose <= prevBB.upper) || (prevClose <= prevBB.lower && currClose > currBB.lower)) this.state = State.BUY;
+        else if ((currClose < currBB.lower && prevClose >= prevBB.lower) || (prevClose >= prevBB.upper && currClose < currBB.upper)) this.state = State.SELL;
         else this.state = State.NEUTRAL
     }
 

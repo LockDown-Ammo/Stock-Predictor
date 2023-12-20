@@ -11,16 +11,6 @@ const profileData: { [key: string]: string } = {
     "revenue": ""
 }
 
-const profile = {
-    sales: 0,
-    profitGrowth: 0,
-    dividendYield: 0,
-    PE: 0,
-    EPS: 0,
-    ROE: 0,
-    debtToEquity: 0,
-    shareHoldersEquity: 0
-}
 const replaceChar: { [key: string]: string } = {
     " ": "_",
     "(": "",
@@ -54,9 +44,9 @@ export async function scrapeData(sym: string) {
     }
 }
 
-export default async function scrapeSiteProfile(sym: string) {
+export default async function scrapeSiteProfile(sym: string): Promise<{ profileData: ProfileData, error: any}> {
     try {
-        const response = await axios.get('https://ticker.finology.in/company/'+sym)
+        const response = await axios.get('https://ticker.finology.in/company/' + sym)
         const $ = load(response.data)
         const profile: ProfileData = {
             sales: 0,
@@ -82,7 +72,15 @@ export default async function scrapeSiteProfile(sym: string) {
         };
     } catch (err) {
         return {
-            profileData: {},
+            profileData: {
+                sales: 0,
+                profitGrowth: 0,
+                dividendYield: 0,
+                PE: 0,
+                EPS: 0,
+                ROE: 0,
+                debtToEquity: 0
+            },
             error: {
                 code: 500,
                 message: "Internal error while fetching profile"

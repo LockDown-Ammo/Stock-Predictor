@@ -30,7 +30,9 @@ for (const sym of symbols) {
   checkMakeDir('./data/' + sym + '/LONG')
   checkMakeDir('./data/' + sym + '/SHORT')
   console.log(sym)
-  stocks.set(sym, new SymbolClass(sym, dataSets[0], dataSets[1], rangeInterval, await scrapeSiteProfile(sym.split(".")[0])))
+  let formattedSym = sym.split(".")[0]
+  if( sym == 'M&M.NS') formattedSym = 'SCRIP-100520'
+  stocks.set(sym, new SymbolClass(sym, dataSets[0], dataSets[1], rangeInterval, (await scrapeSiteProfile(formattedSym)).profileData))
 }
 
 calculateIndicator(symbols, Object.keys(longIndicatorMap), IntervalType.LONG)
@@ -95,6 +97,6 @@ async function routerRunner() {
 }
 pageRouter.all("*", (req, res) => {
   res.status(404)
-  res.redirect('./404.html')
+  res.redirect('/app/404.html')
   return;
 })

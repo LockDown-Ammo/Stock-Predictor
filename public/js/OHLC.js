@@ -106,7 +106,7 @@ async function fetchSignal() {
   const score = data.BUY - data.SELL;
 
   if (score < -2) return 10;
-  if (score < 0) return 20;
+  if (score < 0) return 30;
   if (score == 0) return 50;
   if(score <= 2) return 70;
   if(score > 2) return 90;

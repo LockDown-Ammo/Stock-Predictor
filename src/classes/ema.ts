@@ -5,6 +5,7 @@ import { writeData } from "../../utils/fileSystems.js";
 import { ema } from "indicatorts";
 
 let periods = [50, 200]
+const SIGNAL_PERIOD = 7
 
 export default class EMA extends Indicator {
     public data: BasicIndicatorData[] = [{}, {}, {}];
@@ -39,12 +40,21 @@ export default class EMA extends Indicator {
     }
 
     public calculateState(): void {
-        const currEma0 = Object.values(this.data[0])[Object.values(this.data[0]).length - 1],
-            prevEma0 = Object.values(this.data[0])[Object.values(this.data[0]).length - 2]
-        const currEma1 = Object.values(this.data[1])[Object.values(this.data[1]).length - 1],
-            prevEma1 = Object.values(this.data[1])[Object.values(this.data[1]).length - 2]
-        if(prevEma0 <= prevEma1 && currEma0 > currEma1) this.state = State.BUY
-        else if(prevEma0 >= prevEma1 && currEma0 < currEma1) this.state = State.SELL
-        else this.state = State.NEUTRAL;
+        for (let i = 0; i < SIGNAL_PERIOD; i++) {
+            const currEma0 = Object.values(this.data[0])[Object.values(this.data[0]).length - i - 1],
+                prevEma0 = Object.values(this.data[0])[Object.values(this.data[0]).length - i - 2]
+            const currEma1 = Object.values(this.data[1])[Object.values(this.data[1]).length - i - 1],
+                prevEma1 = Object.values(this.data[1])[Object.values(this.data[1]).length - i - 2]
+
+            if (prevEma0 <= prevEma1 && currEma0 > currEma1) {
+                this.state = State.BUY;
+                break;
+            }
+            if (prevEma0 >= prevEma1 && currEma0 < currEma1) { 
+                this.state = State.SELL;
+                break;
+            }
+            this.state = State.NEUTRAL;
+        }
     }
 }

@@ -4,6 +4,8 @@ import { IntervalType, State, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { macd } from "indicatorts";
 
+const SIGNAL_PERIOD = 7
+
 export default class MACD extends Indicator {
     public data: BasicIndicatorData[] = [{}, {}];
 
@@ -30,13 +32,22 @@ export default class MACD extends Indicator {
     }
 
     public calculateState() {
-        const currMACD = Object.values(this.data[0])[Object.values(this.data[0]).length - 1],
-            prevMACD = Object.values(this.data[0])[Object.values(this.data[0]).length - 2]
-        const currSignal = Object.values(this.data[1])[Object.values(this.data[1]).length - 1],
-            prevSignal = Object.values(this.data[1])[Object.values(this.data[1]).length - 2]
-        if(prevMACD <= prevSignal && currMACD > currSignal) this.state = State.BUY;
-        else if(prevMACD >= prevSignal && currMACD < currSignal) this.state = State.SELL;
-        else this.state = State.NEUTRAL;
+        for (let i = 0; i < SIGNAL_PERIOD; i++) {
+            const currMACD = Object.values(this.data[0])[Object.values(this.data[0]).length - i - 1],
+                prevMACD = Object.values(this.data[0])[Object.values(this.data[0]).length - i - 2]
+            const currSignal = Object.values(this.data[1])[Object.values(this.data[1]).length - i - 1],
+                prevSignal = Object.values(this.data[1])[Object.values(this.data[1]).length - i - 2]
+
+            if (prevMACD <= prevSignal && currMACD > currSignal) {
+                this.state = State.BUY;
+                break;
+            }
+            if (prevMACD >= prevSignal && currMACD < currSignal) { 
+                this.state = State.SELL;
+                break;
+            }
+            this.state = State.NEUTRAL;
+        }
         return;
     }
 }
