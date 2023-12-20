@@ -1,6 +1,6 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData, BollingerBandsData } from "../interface/indicators.js";
-import { IntervalType, Symbol } from "../interface/constants.js";
+import { IntervalType, State, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { bollingerBands, bollingerBandsWidth } from "indicatorts";
 
@@ -23,6 +23,7 @@ export default class BollingerBands extends Indicator {
             this.data[2][t] = dataBBW.bandWidthEma90[i]
         });
         this.saveData();
+        this.calculateState(close);
         return;
     }
     public getData(file: string): BollingerBandsData | BasicIndicatorData {
@@ -34,4 +35,13 @@ export default class BollingerBands extends Indicator {
             writeData(this.saveDir, this.files[i] + '.json', JSON.stringify(this.data[i]))
         }
     }
+
+    public calculateState(close: number[]): void {
+        const currBB = Object.values(this.data[0])[Object.values(this.data[0]).length - 1]
+        const prevBB = Object.values(this.data[0])[Object.values(this.data[0]).length - 2]
+        if(close[-1] > currBB.upper && close[-2] <= prevBB.upper) this.state = State.BUY;
+        else if(close[-1] < currBB.lower && close[-2] >= prevBB.lower) this.state = State.SELL;
+        else this.state = State.NEUTRAL
+    }
+
 }

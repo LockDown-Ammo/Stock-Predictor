@@ -1,6 +1,6 @@
 import { IndicatorClass, longIndicatorMap, shortIndicatorMap } from "../../indicators/indicators.js";
-import { SymbolPacket } from "../../interface/Packets.js";
-import { IntervalType, StockState, Symbol, rngeIntValues } from "../../interface/constants.js";
+import { ProfileData, SymbolPacket } from "../../interface/Packets.js";
+import { IntervalType, State, StockState, Symbol, rngeIntValues } from "../../interface/constants.js";
 import Indicator from "./indicatorBase.js";
 
 export default class SymbolClass {
@@ -12,12 +12,15 @@ export default class SymbolClass {
     public longIndicators: { [key: string]: IndicatorClass } = {}
     public lastFetch: number;
     public currentState: StockState = StockState.NEUTRAL;
+    public profile: any
 
-    constructor(name: Symbol, shortData: SymbolPacket, longData: SymbolPacket, periods: rngeIntValues[]) {
+
+    constructor(name: Symbol, shortData: SymbolPacket, longData: SymbolPacket, periods: rngeIntValues[], profile: any) {
         this.name = name;
         this.shortData = shortData;
         this.longData = longData;
         this.periods = periods;
+        this.profile = profile
         for (let indi in shortIndicatorMap) {
             this.shortIndicators[indi] = shortIndicatorMap[indi](this.name)
         }
@@ -54,5 +57,19 @@ export default class SymbolClass {
     public setLongData(data: SymbolPacket): void {
         this.longData = data;
         this.lastFetch = Date.now();
+    }
+    public getState() {
+        const signals = {
+            BUY: 0,
+            NEUTRAL: 0,
+            SELL: 0
+        }
+        for (let indi in longIndicatorMap) {
+            const signal = this.longIndicators[indi]?.state;
+            if(signal == State.BUY) signals.BUY = signals.BUY + 1;
+            if(signal == State.NEUTRAL) signals.NEUTRAL = signals.NEUTRAL + 1;
+            if(signal == State.SELL) signals.SELL = signals.SELL + 1
+        }
+        return signals;
     }
 }

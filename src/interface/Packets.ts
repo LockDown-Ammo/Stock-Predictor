@@ -29,3 +29,13 @@ export interface News {
     news: string,
     confidence: number
 }
+
+export interface ProfileData {
+    sales: number,
+    profitGrowth: number,
+    dividendYield: number,
+    PE: number,
+    EPS: number,
+    ROE: number,
+    debtToEquity: number
+}

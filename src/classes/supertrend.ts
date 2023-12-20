@@ -1,6 +1,6 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { IntervalType, Symbol } from "../interface/constants.js";
+import { IntervalType, State, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { add, subtract, abs, multiplyBy, divideBy } from '../../utils/arrayOperations.js'
 import { max, shiftRightBy } from '../../utils/arrayTransformations.js'
@@ -60,6 +60,7 @@ export default class Supertrend extends Indicator {
             this.data[0][t] = dataSupertrend[i];
         });
         this.saveData();
+        this.calculateState()
         return;
     }
     public getData(file: string): BasicIndicatorData {
@@ -70,5 +71,12 @@ export default class Supertrend extends Indicator {
         for (let i = 0; i < this.files.length; i++) {
             writeData(this.saveDir, this.files[i] + '.json', JSON.stringify(this.data[i]))
         }
+    }
+
+    public calculateState(): void {
+        const currTrend = Object.values(this.data[0])[Object.values(this.data[0]).length - 1] ?? 0
+        if(currTrend > 0) this.state = State.BUY;
+        else if(currTrend < 0) this.state = State.SELL
+        else this.state = State.NEUTRAL;
     }
 }

@@ -34,7 +34,7 @@ async function sentimentWithDelay(data: string, delayTime: number) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Token " + process.env.MONKEY_LEARN,
+        "Authorization": "Token " + process.env.MONKEYLEARN_TOKEN,
       },
       body: JSON.stringify({ data: [data] }),
     });

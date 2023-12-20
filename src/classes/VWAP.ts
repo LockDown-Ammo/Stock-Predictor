@@ -1,6 +1,6 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { IntervalType, Symbol } from "../interface/constants.js";
+import { IntervalType, State, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { volumeWeightedAveragePrice } from "indicatorts";
 
@@ -18,7 +18,7 @@ export default class VWAP extends Indicator {
         tsmp.forEach((t: any, i: number) => {
             this.data[0][t] = dataVWAP[i]
         });
-
+        this.calculateState(close)
         this.saveData();
         return;
     }
@@ -30,5 +30,12 @@ export default class VWAP extends Indicator {
         for (let i = 0; i < this.files.length; i++) {
             writeData(this.saveDir, this.files[i] + '.json', JSON.stringify(this.data[i]))
         }
+    }
+
+    public calculateState(close: number[]) {
+        // const currVWAP = Object.values(this.data[0])[Object.values(this.data[0]).length - 1]
+        // if (currVWAP > close[close.length - 1]) this.state = State.BUY;
+        // else if (currVWAP < close[close.length - 1]) this.state = State.SELL;
+        // else this.state = State.NEUTRAL
     }
 }

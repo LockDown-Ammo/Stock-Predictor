@@ -12,6 +12,18 @@ var indicatorlist = {
   "Volume-Weighted Average Price": "VWAP",
   "Supertrend": "supertrend",
 };
+function addPointer(data) {
+  const pointer = document.createElement('div');
+  pointer.classList.add('pointer', 'dynamic-pointer');
+  pointer.style.borderBottom = "8px solid #53b1f4"
+  pointer.style.width = "8px"
+  pointer.style.height = "10px"
+  pointer.style.left = data + '%';
+  const existingPointers = document.querySelectorAll('.dynamic-pointer');
+  existingPointers.forEach((elem) => elem.remove());
+  const colorBar = document.getElementById('colorBar');
+  colorBar.appendChild(pointer);
+} 
 function destroyindicator(indicatorid) {
   console.log(option);
   const indexToRemove = option.series.findIndex(
@@ -84,6 +96,7 @@ async function sub() {
   var myChart = echarts.init(chartDom);
   const upColor = "#00da3c";
   const downColor = "#ec0000";
+  addPointer(await fetchSignal())
   function splitData(rawData) {
     let categoryData = [];
     let values = [];
@@ -347,6 +360,7 @@ async function sub() {
     gaugenews(gaugecard.id, confidence[i]);
     // #endregion
   }
+  
 }
 function plotIndicator(data, id) {
   var chartDom = document.getElementById("Chart");

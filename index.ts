@@ -9,6 +9,7 @@ import SymbolClass from "./src/classes/base/SymbolClass.js";
 import { longIndicatorMap, shortIndicatorMap } from "./src/indicators/indicators.js";
 import express from 'express';
 import calculateIndicator from "./src/calculateIndicator.js";
+import scrapeSiteProfile from "./src/symbolProfile.js";
 
 //Debugging
 console.log("Starting....");
@@ -29,7 +30,7 @@ for (const sym of symbols) {
   checkMakeDir('./data/' + sym + '/LONG')
   checkMakeDir('./data/' + sym + '/SHORT')
   console.log(sym)
-  stocks.set(sym, new SymbolClass(sym, dataSets[0], dataSets[1], rangeInterval))
+  stocks.set(sym, new SymbolClass(sym, dataSets[0], dataSets[1], rangeInterval, await scrapeSiteProfile(sym.split(".")[0])))
 }
 
 calculateIndicator(symbols, Object.keys(longIndicatorMap), IntervalType.LONG)

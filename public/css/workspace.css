@@ -33,7 +33,8 @@ body {
   font-weight: bold;
   margin: 4px;
   font-size: 10px; 
-  color: black; 
+  color: black;
+  text-align: center; 
 }
 
 .feature-card2-feature-card {
