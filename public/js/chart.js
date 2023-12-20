@@ -1,6 +1,48 @@
 //["2004-01-02",10452.74,10409.85,10367.41,10554.96,168890000]
-const dateFormat = "DD/MM/YYYY";
 var option, datesInRange;
+var indicatorlist = {
+  "Accumulation Distribution": "AD",
+  "Average True Range": "atr",
+  "Bollinger Bands": "bollingerBands",
+  "Daily Exponential MA": "dema",
+  "Exponential MA": "ema",
+  MACD: "macd",
+  "On-Balance Volume": "OBV",
+  RSI: "rsi",
+  "Volume-Weighted Average Price": "VWAP",
+  "Supertrend": "supertrend",
+};
+function destroyindicator(indicatorid) {
+  console.log(option);
+  const indexToRemove = option.series.findIndex(
+    (obj) => obj.name === indicatorid
+  );
+  option.grid.pop();
+  option.xAxis.splice(indexToRemove, 1);
+  option.yAxis.splice(indexToRemove, 1);
+  option.dataZoom.splice(indexToRemove, 1);
+  option.series.splice(indexToRemove, 1);
+
+  option.xAxis.forEach((xAxis) => {
+    if (xAxis.gridIndex > indexToRemove) {
+      xAxis.gridIndex--;
+    }
+  });
+  option.yAxis.forEach((yAxis) => {
+    if (yAxis.gridIndex > indexToRemove) {
+      yAxis.gridIndex--;
+    }
+  });
+  option.series.forEach((series) => {
+    if (series.xAxisIndex > indexToRemove) {
+      series.xAxisIndex--;
+    }
+    if (series.yAxisIndex > indexToRemove) {
+      series.yAxisIndex--;
+    }
+  });
+  return option;
+}
 function interval_management(date, interval) {
   if (interval == "Weekly") {
     return new Date(date.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -91,7 +133,7 @@ async function sub() {
   }
   const rawData = await fetchData();
   var data = splitData(rawData);
-  const dates = rawData.map((item) => moment(item[0], dateFormat).toDate());
+  const dates = rawData.map((item) => moment(item[0], "DD/MM/YYYY").toDate());
   var startDate, endDate;
   endDate = dates[dates.length - 1];
   startDate = interval_management(endDate, interval);
@@ -259,20 +301,22 @@ async function sub() {
   window.addEventListener("resize", function () {
     myChart.resize();
   });
-  //news
+  // #region News
   const { news, confidence } = await fetchNews();
-
   const news_con = document.getElementById("news-container");
+
   news_con.style.display = "block";
   const card = document.getElementById("news");
+  let headlineArray = [];
   for (let i = 0; i < news.length; i++) {
     const featurecard = document.createElement("div");
     featurecard.className =
       "feature-card2-feature-card feature-card2-root-class-name1";
-    const gaugecard = document.createElement("slot");
+    const gaugecard = document.createElement("div");
     gaugecard.className = "gauge";
     const fcc = document.createElement("div");
     fcc.className = "feature-card2-container";
+    fcc.style.flex = "1";
     const headline = document.createElement("h2");
     headline.className = "feature-card2-text";
     headline.textContent = news[i][1];
@@ -294,28 +338,28 @@ async function sub() {
     gaugecard.id = "gaugeChart-" + i;
 
     fcc.appendChild(headline);
+    content.appendChild(fcc);
+    content.appendChild(des);
+    featurecard.appendChild(content);
     featurecard.appendChild(gaugecard);
-    featurecard.appendChild(fcc);
-    featurecard.appendChild(des);
-    //featurecard.textContent=news[i][2]
+
     card.appendChild(featurecard);
     gaugenews(gaugecard.id, confidence[i]);
+    // #endregion
   }
-  console.log(card);
-  console.log(news);
 }
 function plotIndicator(data, id) {
   var chartDom = document.getElementById("Chart");
   var myChart = echarts.init(chartDom);
   const dataInRange = [];
   let dates = data.map((item) =>
-    moment(item[0], dateFormat).toDate().toLocaleDateString()
+    moment(item[0], "DD/MM/YYYY").toDate().toLocaleDateString()
   );
   if (id == "bollingerBands") {
     for (let i = 0; i < data.length; i++) {
       dates[i] = [];
       dates[i] = data[i].map((item) =>
-        moment(item[0], dateFormat).toDate().toLocaleDateString()
+        moment(item[0], "DD/MM/YYYY").toDate().toLocaleDateString()
       );
     }
   }
@@ -333,7 +377,7 @@ function plotIndicator(data, id) {
       }
     }
   }
-  if (id == "ema200" || id == "ema50" || id == "dema50" || id == "dema200" || id == "VWAP") {
+  if (id == "ema200" || id == "ema50" || id == "dema50" || id == "dema200") {
     option.series.push({
       name: id,
       type: "line",
@@ -347,7 +391,8 @@ function plotIndicator(data, id) {
     id == "AD" ||
     id == "atr" ||
     id == "tr" ||
-    id == "OBV" 
+    id == "OBV" ||
+    id == "VWAP"
   ) {
     const chart = document.getElementById("Chart");
     chart.children[0].style.position = null;
@@ -358,6 +403,7 @@ function plotIndicator(data, id) {
     canvas.style.height = chart.style.height;
     canvas.width += 0;
     option.xAxis.push({
+      name: id,
       type: "category",
       data: datesInRange.map((date) => date.toLocaleDateString()),
       boundaryGap: true,
@@ -389,22 +435,20 @@ function plotIndicator(data, id) {
       end: 90,
     }),
       option.dataZoom.push(zoom);
-    // .slice(0, dataZoom.length - 1)
-    // .concat(zoom, option.dataZoom.slice(-1)));
     option.series.push({
       name: id,
       type: "line",
       xAxisIndex: option.grid.length,
       yAxisIndex: option.grid.length,
       data: dataInRange,
+      symbol: "none",
     });
     option.grid.push({
       left: "10%",
       right: "8%",
       top: parseInt(style.getPropertyValue("height")) - 160 + "px",
-      height: "50px",
+      height: "70px",
     });
-    console.log(option.grid);
   } else if (id == "macdLine" || id == "signalLine") {
     //macd
     const chart = document.getElementById("Chart");
@@ -461,11 +505,11 @@ function plotIndicator(data, id) {
         markLine: {
           data: [
             {
-              yAxis: 0, // Place the line at y = 0
+              yAxis: 0, 
               lineStyle: {
                 color: "red",
                 width: 1,
-                type: "solid", // Set the line type to 'solid' to remove the arrow
+                type: "solid", 
                 arrow: "none",
               },
               label: {
@@ -483,7 +527,6 @@ function plotIndicator(data, id) {
         top: parseInt(style.getPropertyValue("height")) - 160 + "px",
         height: "50px",
       });
-      console.log(option.grid);
     } else if (id == "signalLine") {
       option.xAxis.push({
         type: "category",
@@ -531,7 +574,6 @@ function plotIndicator(data, id) {
         data: dataInRange[i],
         color: "orange",
         symbol: "none",
-        // areaStyle: {}
       });
       if (i == 0) {
         option.series[option.series.length - 1].areaStyle = {
@@ -562,35 +604,55 @@ function plotIndicator(data, id) {
           type: "line",
           xAxisIndex: 0,
           yAxisIndex: 0,
-          symbol: "none",
           data: data,
           color: dataInRange[i - 1] > 0 ? "#018c28" : "#b80404",
         });
         data = [[i, Math.abs(dataInRange[i])]];
       }
     }
-    // option.series.push({
-    //   name: id,
-    //   type: "line",
-    //   xAxisIndex: 0,
-    //   yAxisIndex: 0,
-    //   data: upTrendData,
-    //   color: "#018c28"
-    // });
-    // option.series.push({
-    //   name: id,
-    //   type: "line",
-    //   xAxisIndex: 0,
-    //   yAxisIndex: 0,
-    //   data: downTrendData,
-    //   color: "#b80404"
-    // });
   }
+  console.log(option);
   option && myChart.setOption(option);
 }
 function removeIndicator(data) {
   var chartDom = document.getElementById("Chart");
   var myChart = echarts.init(chartDom);
-
-  console.log(option.series);
+  const indicatortoclose = data.replace(" close", "");
+  const indicatorid = indicatorlist[indicatortoclose];
+  const indidArray = option.series.map((ind) => ind.name);
+  if (
+    indicatorid == "ema" ||
+    indicatorid == "dema" ||
+    indicatorid == "bollingerBands"||
+    indicatorid == "VWAP"||
+    indicatorid == "supertrend"
+  ) {
+    const positions = indidArray.reduce((acc, str, index) => {
+      const regexPattern = new RegExp(`^${indicatorid}\\d*$`);
+      if (regexPattern.test(str)) {
+        acc.push(index);
+      }
+      return acc;
+    }, []);
+    option.series.splice(positions[0], positions.length);
+  } else if (
+    indicatorid == "rsi" ||
+    indicatorid == "AD" ||
+    indicatorid == "OBV" ||
+    indicatorid == "macd"
+  ) {
+    const chart = document.getElementById("Chart");
+    const element = document.querySelector(".workspace-hero");
+    const canvas = element.querySelector("canvas");
+    const style = window.getComputedStyle(element);
+    chart.style.height = parseInt(style.getPropertyValue("height")) - 70 + "px";
+    if (indicatorid != "macd") {
+      destroyindicator(indicatorid);
+    } else if (indicatorid == "macd") {
+      destroyindicator("MACD");
+      destroyindicator("Signal");
+    }
+    canvas.width += 0;
+  }
+  myChart.setOption(option, true);
 }

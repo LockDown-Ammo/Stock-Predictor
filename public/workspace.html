@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<html lang="en">
   <head>
     <title>Workspace</title>
     <meta property="og:title" content="Workspace" />
@@ -174,7 +173,6 @@
         }
     </style>
   </head>
-  <body>
     <link rel="stylesheet" href="css/style.css" />
     <div>
       <link href="css/workspace.css" rel="stylesheet" />
@@ -417,6 +415,25 @@
         <div class="workspace-container7" id="indicator_cs" style="display:none; height:auto" contenteditable="true"><p></p></div>
         <div id="Chart" class="workspace-hero"></div>
         <div id="extra_charts"></div>
+        <div id="scale">
+        <div class="color-bar" id="colorBar">
+          <div class="pointer" style="left: 10%;">
+            <span class="pointer-label">Strong Sell</span>
+          </div>
+          <div class="pointer" style="left: 30%;">
+            <span class="pointer-label">Sell</span>
+          </div>
+          <div class="pointer" style="left: 50%;">
+            <span class="pointer-label">Neutral</span>
+          </div>
+          <div class="pointer" style="left: 70%;">
+            <span class="pointer-label">Buy</span>
+          </div>
+          <div class="pointer" style="left: 90%;">
+            <span class="pointer-label">Strong Buy</span>
+          </div>
+        </div>
+        </div>
         <div class="workspace-features" id="news-container" style = "display:none">
           <h1 class="workspace-text32">NEWS:</h1>
           <div class="workspace-container8" id="news">
@@ -428,6 +445,17 @@
       src="https://unpkg.com/@teleporthq/teleport-custom-scripts"
     ></script>
     <script>
+      <!-- TO add pointer
+      function addPointer(data) {
+        const pointer = document.createElement('div');
+        pointer.classList.add('pointer', 'dynamic-pointer');
+        pointer.style.left = data + '%';
+        const existingPointers = document.querySelectorAll('.dynamic-pointer');
+        existingPointers.forEach((elem) => elem.remove());
+        const colorBar = document.getElementById('colorBar');
+        colorBar.appendChild(pointer);
+      } -->
+      
       const companies = [
           { name: 'Select your company' , symbol: '-' },
           { name: 'Asian Paints', symbol: 'ASIANPAINT.NS' },
