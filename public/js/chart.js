@@ -90,6 +90,10 @@ function interval_management(date, interval) {
   }
 }
 async function sub() {
+  const newscontainer = document.getElementById("news");
+  while(newscontainer.firstChild) {
+    newscontainer.removeChild(newscontainer.firstChild);
+  }
   const interval = document.getElementById("selected_interval").textContent;
   document.getElementById("indicators_btn").style.display = "block";
   var chartDom = document.getElementById("Chart");

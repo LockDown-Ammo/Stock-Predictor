@@ -57,7 +57,7 @@ async function createCard(type) {
     const newCard = document.createElement("div");
     newCard.classList.add("card");
     newCard.id=(dataSymbolArray[index])
-
+    
     let text = "";
     Object.keys(profiles[index]).forEach((property) => {
       if (profiles[index][property]) {
