@@ -1,10 +1,12 @@
 import Indicator from "./base/indicatorBase.js";
 import { BasicIndicatorData } from "../interface/indicators.js";
-import { IntervalType, Symbol } from "../interface/constants.js";
+import { IntervalType, State, Symbol } from "../interface/constants.js";
 import { writeData } from "../../utils/fileSystems.js";
 import { dema } from "indicatorts";
 
 let periods = [50, 200]
+const SIGNAL_PERIOD: number = 7
+
 export default class DEMA extends Indicator {
     public data: BasicIndicatorData[] = [{}, {}];
 
@@ -19,6 +21,7 @@ export default class DEMA extends Indicator {
             this.data[0][t] = period50[i];
             this.data[1][t] = period200[i];
         });
+        this.calculateState()
         this.saveData();
         return;
     }
@@ -29,6 +32,24 @@ export default class DEMA extends Indicator {
     private saveData(): void {
         for (let i = 0; i < this.files.length; i++) {
             writeData(this.saveDir, this.files[i] + '.json', JSON.stringify(this.data[i]))
+        }
+    }
+    public calculateState(): void {
+        for (let i = 0; i < SIGNAL_PERIOD; i++) {
+            const currEma0 = Object.values(this.data[0])[Object.values(this.data[0]).length - i - 1],
+                prevEma0 = Object.values(this.data[0])[Object.values(this.data[0]).length - i - 2]
+            const currEma1 = Object.values(this.data[1])[Object.values(this.data[1]).length - i - 1],
+                prevEma1 = Object.values(this.data[1])[Object.values(this.data[1]).length - i - 2]
+
+            if (prevEma0 <= prevEma1 && currEma0 > currEma1) {
+                this.state = State.BUY;
+                break;
+            }
+            if (prevEma0 >= prevEma1 && currEma0 < currEma1) { 
+                this.state = State.SELL;
+                break;
+            }
+            this.state = State.NEUTRAL;
         }
     }
 }

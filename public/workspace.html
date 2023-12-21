@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<html lang="en">
   <head>
     <title>Workspace</title>
     <meta property="og:title" content="Workspace" />
@@ -8,7 +7,6 @@
     <script src="./js/echarts.js"></script>
     <script src="./js/chart.js"></script>
     <script src="./js/gauge.js"></script>
-    <script src="./js/llm.js"></script>
     <script src="./js/OHLC.js"></script>
     <script src="./js/moment.js" type="text/javascript"></script>
     <meta property="twitter:card" content="summary_large_image" />
@@ -174,7 +172,6 @@
         }
     </style>
   </head>
-  <body>
     <link rel="stylesheet" href="css/style.css" />
     <div>
       <link href="css/workspace.css" rel="stylesheet" />
@@ -417,6 +414,25 @@
         <div class="workspace-container7" id="indicator_cs" style="display:none; height:auto" contenteditable="true"><p></p></div>
         <div id="Chart" class="workspace-hero"></div>
         <div id="extra_charts"></div>
+        <div id="scale">
+        <div class="color-bar" id="colorBar">
+          <div class="pointer" style="left: 10%;">
+            <span class="pointer-label">Strong Sell</span>
+          </div>
+          <div class="pointer" style="left: 30%;">
+            <span class="pointer-label">Sell</span>
+          </div>
+          <div class="pointer" style="left: 50%;">
+            <span class="pointer-label">Neutral</span>
+          </div>
+          <div class="pointer" style="left: 70%;">
+            <span class="pointer-label">Buy</span>
+          </div>
+          <div class="pointer" style="left: 90%;">
+            <span class="pointer-label">Strong Buy</span>
+          </div>
+        </div>
+        </div>
         <div class="workspace-features" id="news-container" style = "display:none">
           <h1 class="workspace-text32">NEWS:</h1>
           <div class="workspace-container8" id="news">
@@ -427,12 +443,12 @@
       data-section-id="navbar"
       src="https://unpkg.com/@teleporthq/teleport-custom-scripts"
     ></script>
-    <script>
+    <script>      
       const companies = [
-          { name: 'Select your company' , symbol: '-' },
-          { name: 'Asian Paints', symbol: 'ASIANPAINT.NS' },
-          { name: 'Axis Bank', symbol: 'AXISBANK.NS' },
-          { name: 'Bharti Airtel', symbol: 'BHARTIARTL.NS' },
+      { name: 'Select your company' , symbol: '-' },
+      { name: 'Asian Paints', symbol: 'ASIANPAINT.NS' },
+      { name: 'Axis Bank', symbol: 'AXISBANK.NS' },
+      { name: 'Bharti Airtel', symbol: 'BHARTIARTL.NS' },
           { name: 'HDFC Bank', symbol: 'HDFCBANK.NS' },
           { name: 'Reliance Industries', symbol: 'RELIANCE.NS' },
           { name: 'Infosys', symbol: 'INFY.NS' },
@@ -450,9 +466,16 @@
           { name: 'JSW Steel', symbol: 'JSWSTEEL.NS' },
           { name: 'HCL Tech', symbol: 'HCLTECH.NS' },
           { name: 'Hindustan Unilever', symbol: 'HINDUNILVR.NS' },
-      ];
-
-      // Function to perform search and update results
+          ];
+          
+          const urlParams = new URLSearchParams(window.location.search);
+          const paramValue = urlParams.get('sym'); 
+          if (paramValue){
+            console.log(paramValue)
+            document.getElementById('Symbol_search').value = paramValue
+            sub()
+          }
+          // Function to perform search and update results
       function updateResults(userInput) {
           const filteredCompanies = companies.filter(company =>
               company.name.toLowerCase().includes(userInput.toLowerCase())
@@ -604,6 +627,7 @@
         });
         return act_indicator;
       }
+
   </script>
   </body>
 </html>

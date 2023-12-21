@@ -27,4 +27,13 @@ export default async (app: Express, symRouter: Router): Promise<void> => {
         if (!data) throw new ApiError(1005, 'READ_FAIL', 'Could not read data.', 500)
         res.send(data);
     }))
+
+    symRouter.get('/:sym/signal', controller(async (req: Request, res: Response) => {
+        res.setHeader('Content-Type', 'application/json');
+        const symStocks = stocks.get(req.params.sym)
+        if(symStocks){
+            return res.send(JSON.stringify(symStocks.getState()))
+        }
+        throw new ApiError(1005, 'READ_FAIL', 'Could not read data.', 500)
+    }))
 }

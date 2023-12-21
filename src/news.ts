@@ -32,7 +32,7 @@ const symbolMap: { [key: string]: string } = {
   "HINDUNILVR.NS": "unilever",
 }
 
-const scrapeData = async (page: number, sym: string) => {
+const scrapeData = async (page: number, sym: string, confidence: boolean) => {
   const url = `${BASEURL}/page-${page}/`;
   try {
     const response: AxiosResponse = await axios.get(url);
@@ -48,10 +48,17 @@ const scrapeData = async (page: number, sym: string) => {
 
     for (let i = 0; i < liArray.length; i++) {
       if (liArray[i].includes(symbolMap[sym])) {
-        news.push({
-          news: liArray[i].replace(/ {2,}/g, ' * '),
-          confidence: await getConfidence(liArray[i].replace(/ {2,}/g, ' * '))
-        });
+        if (confidence) {
+          news.push({
+            news: liArray[i].replace(/ {2,}/g, ' * '),
+            confidence: await getConfidence(liArray[i].replace(/ {2,}/g, ' * '))
+          });
+        }else {
+          news.push({
+            news: liArray[i].replace(/ {2,}/g, ' * '),
+            confidence: 0
+          });
+        }
       }
     }
     return true;
@@ -60,9 +67,9 @@ const scrapeData = async (page: number, sym: string) => {
   }
 };
 
-export default async (sym: string) => {
+export default async (sym: string, confidence: boolean = true) => {
   for (let i = 0; i < PAGECOUNT; i++) {
-    const res = await scrapeData(i, sym);
+    const res = await scrapeData(i, sym, confidence);
     if (res != true) continue
   }
   const temp = news

@@ -99,3 +99,19 @@ async function fetchNews() {
   rawdata = formatData(splitNews(news));
   return { news: rawdata, confidence: confidence };
 }
+async function fetchSignal() {
+  const sym = document.getElementById("Symbol_search").value;
+  const res = await fetch(`/data/${sym}/signal`);
+  const data = await res.json();
+  const score = data.BUY - data.SELL;
+
+  if (score < -2) return 10;
+  if (score < 0) return 30;
+  if (score == 0) return 50;
+  if(score <= 2) return 70;
+  if(score > 2) return 90;
+  // const percentage =
+  //   50 +
+  //   ((data.BUY - data.SELL) / (data.SELL + data.BUY + data.NEUTRAL / 2)) * 50;
+  // return percentage;
+}
