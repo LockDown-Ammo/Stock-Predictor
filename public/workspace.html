@@ -7,7 +7,6 @@
     <script src="./js/echarts.js"></script>
     <script src="./js/chart.js"></script>
     <script src="./js/gauge.js"></script>
-    <script src="./js/llm.js"></script>
     <script src="./js/OHLC.js"></script>
     <script src="./js/moment.js" type="text/javascript"></script>
     <meta property="twitter:card" content="summary_large_image" />
@@ -446,10 +445,10 @@
     ></script>
     <script>      
       const companies = [
-          { name: 'Select your company' , symbol: '-' },
-          { name: 'Asian Paints', symbol: 'ASIANPAINT.NS' },
-          { name: 'Axis Bank', symbol: 'AXISBANK.NS' },
-          { name: 'Bharti Airtel', symbol: 'BHARTIARTL.NS' },
+      { name: 'Select your company' , symbol: '-' },
+      { name: 'Asian Paints', symbol: 'ASIANPAINT.NS' },
+      { name: 'Axis Bank', symbol: 'AXISBANK.NS' },
+      { name: 'Bharti Airtel', symbol: 'BHARTIARTL.NS' },
           { name: 'HDFC Bank', symbol: 'HDFCBANK.NS' },
           { name: 'Reliance Industries', symbol: 'RELIANCE.NS' },
           { name: 'Infosys', symbol: 'INFY.NS' },
@@ -467,9 +466,16 @@
           { name: 'JSW Steel', symbol: 'JSWSTEEL.NS' },
           { name: 'HCL Tech', symbol: 'HCLTECH.NS' },
           { name: 'Hindustan Unilever', symbol: 'HINDUNILVR.NS' },
-      ];
-
-      // Function to perform search and update results
+          ];
+          
+          const urlParams = new URLSearchParams(window.location.search);
+          const paramValue = urlParams.get('sym'); 
+          if (paramValue){
+            console.log(paramValue)
+            document.getElementById('Symbol_search').value = paramValue
+            sub()
+          }
+          // Function to perform search and update results
       function updateResults(userInput) {
           const filteredCompanies = companies.filter(company =>
               company.name.toLowerCase().includes(userInput.toLowerCase())
@@ -621,6 +627,7 @@
         });
         return act_indicator;
       }
+
   </script>
   </body>
 </html>

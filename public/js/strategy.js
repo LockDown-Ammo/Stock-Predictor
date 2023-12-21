@@ -40,6 +40,7 @@ async function createCard(type) {
   const dataHeadingArray = data.map(
     (obj) => symbolName.find((o) => o.symbol == obj.symbol).name
   );
+  const dataSymbolArray = data.map(obj => obj.symbol)
   const profiles = data.map((obj) => obj.profile);
 
   document.getElementById("placeholdertxt").style.display = "none";
@@ -55,6 +56,7 @@ async function createCard(type) {
   dataHeadingArray.forEach((headingText, index) => {
     const newCard = document.createElement("div");
     newCard.classList.add("card");
+    newCard.id=(dataSymbolArray[index])
 
     let text = "";
     Object.keys(profiles[index]).forEach((property) => {
@@ -76,10 +78,10 @@ async function createCard(type) {
       ${text}`;
     newCard.style.cursor = "pointer";
     newCard.onclick = function () {
+      // autofill(this.id)
       console.log("Div clicked: " + headingText);
-      window.location.href = "/app/workspace.html";
+      window.location.href = `/app/workspace.html?sym=${this.id}`;
     };
-
     cardContainer.appendChild(newCard);
   });
 }
